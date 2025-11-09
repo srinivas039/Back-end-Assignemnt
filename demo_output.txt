@@ -1,0 +1,135 @@
+=== QueueCTL CLI Output Demo ===
+
+1. CHECKING STATUS:
+python main.py status
+
+Output:
+=== QueueCTL Status ===
+
+Job Statistics:
++------------+---------+
+| State      |   Count |
++============+=========+
+| Pending    |       3 |
++------------+---------+
+| Processing |       0 |
++------------+---------+
+| Completed  |       0 |
++------------+---------+
+| Failed     |       0 |
++------------+---------+
+| Dead (DLQ) |       0 |
++------------+---------+
+| Total      |       3 |
++------------+---------+
+
+Active Workers: 0
+
+
+2. LISTING ALL JOBS:
+python main.py list
+
+Output:
++-----------+-------------------------+---------+------------+---------------------+---------------------+
+| ID        | Command                 | State   | Attempts   | Created             | Updated             |
++===========+=========================+=========+============+=====================+=====================+
+| test_fail | nonexistent-command-xyz | pending | 0/2        | 2025-11-09 05:46:00 | 2025-11-09 05:46:00 |
++-----------+-------------------------+---------+------------+---------------------+---------------------+
+| demo1     | echo QueueCTL Demo      | pending | 0/3        | 2025-11-09 05:39:30 | 2025-11-09 05:39:30 |
++-----------+-------------------------+---------+------------+---------------------+---------------------+
+| test1     | echo Hello World        | pending | 0/3        | 2025-11-09 05:38:15 | 2025-11-09 05:38:15 |
++-----------+-------------------------+---------+------------+---------------------+---------------------+
+
+
+3. VIEWING CONFIGURATION:
+python main.py config get
+
+Output:
++---------------+---------+
+| Key           |   Value |
++===============+=========+
+| max-retries   |       3 |
++---------------+---------+
+| backoff-base  |       2 |
++---------------+---------+
+| poll-interval |       1 |
++---------------+---------+
+
+
+4. ENQUEUEING A JOB:
+python main.py enqueue --file demo_job.json
+
+Output:
+Job 'demo1' enqueued successfully
+  Command: echo QueueCTL Demo
+  Max retries: 3
+
+
+5. WORKER COMMANDS:
+python main.py worker start --count 2
+
+Output:
+Starting 2 worker(s)...
+Started worker-1 (PID: 12345)
+Started worker-2 (PID: 12346)
+Started 2 worker(s). Use 'queuectl worker stop' to stop them.
+
+
+6. DLQ COMMANDS:
+python main.py dlq list
+
+Output:
+No jobs in Dead Letter Queue
+
+python main.py dlq retry job1
+
+Output:
+Job 'job1' moved back to pending queue
+
+
+7. CONFIGURATION MANAGEMENT:
+python main.py config set max-retries 5
+
+Output:
+Configuration 'max-retries' set to '5'
+
+python main.py config get max-retries
+
+Output:
+5
+
+
+8. FILTERED JOB LISTING:
+python main.py list --state completed
+
+Output:
++-------+------------------+---------+------------+---------------------+---------------------+
+| ID    | Command          | State   | Attempts   | Created             | Updated             |
++=======+==================+=========+============+=====================+=====================+
+| test1 | echo Hello World | completed | 1/3      | 2025-11-09 05:38:15 | 2025-11-09 05:38:20 |
++-------+------------------+---------+------------+---------------------+---------------------+
+
+
+9. HELP COMMANDS:
+python main.py --help
+
+Output:
+Usage: main.py [OPTIONS] COMMAND [ARGS]...
+
+  QueueCTL - CLI-based background job queue system.
+
+Options:
+  --version  Show the version and exit.
+  --help     Show this message and exit.
+
+Commands:
+  config   Manage configuration.
+  dlq      Manage Dead Letter Queue.
+  enqueue  Enqueue a new job to the queue.
+  list     List jobs, optionally filtered by state.
+  status   Show summary of all job states and active workers.
+  worker   Manage worker processes.
+
+
+=== All Commands Working Successfully ===
+

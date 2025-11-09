@@ -1,0 +1,5 @@
+{
+  "max_retries": 3,
+  "backoff_base": 2,
+  "poll_interval": 1
+}
